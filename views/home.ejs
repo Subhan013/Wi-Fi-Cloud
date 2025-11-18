@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Network Home</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Network Files</h1>
+    <p>Network IP: <%= ip %></p>
+
+    <h2>Upload File</h2>
+    <form action="/upload" method="POST" enctype="multipart/form-data">
+      <input type="file" name="file" required />
+      <button type="submit">Upload</button>
+    </form>
+
+    <h2>Files</h2>
+    <div id="fileGrid" class="file-grid">
+        <% files.forEach(file => { 
+            const ext = file.name.split('.').pop().toLowerCase();
+            let preview = '';
+      
+            if(['png','jpg','jpeg','gif','webp'].includes(ext)) {
+              preview = `<img src="/uploads/${file.name}" alt="${file.name}" style="max-width:100%; max-height:150px; border-radius:5px;">`;
+            } else if(['mp3','wav','ogg'].includes(ext)) {
+              preview = `<audio controls style="width:100%; margin-top:5px;"><source src="/uploads/${file.name}"></audio>`;
+            } else if(['mp4','webm','ogg'].includes(ext)) {
+              preview = `<video controls style="width:100%; max-height:150px; border-radius:5px;"><source src="/uploads/${file.name}"></video>`;
+            } else {
+              preview = `<div style="font-size:50px; text-align:center;">📄</div>`;
+            }
+        %>
+          <div class="file-card">
+            <p><strong><a href="/uploads/<%= file.name %>" target="_blank"><%= file.name %></a></strong></p>
+            <div><%= preview %></div>
+            <p>Size: <%= file.sizeKB %> KB</p>
+            <p>Uploaded: <%= file.uploadTime %></p>
+            <form action="/delete-file" method="POST">
+              <input type="hidden" name="filename" value="<%= file.name %>" />
+              <button type="submit" class="delete-btn">Delete</button>
+            </form>
+          </div>
+        <% }) %>
+      </div>
+      
+      
+  </div>
+
+  <script>
+    async function refreshFiles() {
+      const res = await fetch("/api/files");
+      const files = await res.json();
+      const grid = document.getElementById("fileGrid");
+      grid.innerHTML = "";
+
+      files.forEach(file => {
+        const li = document.createElement("div");
+        li.classList.add("file-card");
+
+        li.innerHTML = `
+          <p><strong><a href="/uploads/${file}" target="_blank">${file}</a></strong></p>
+          <p>Size: -</p>
+          <p>Uploaded: -</p>
+          <form action="/delete-file" method="POST">
+            <input type="hidden" name="filename" value="${file}" />
+            <button type="submit" class="delete-btn">Delete</button>
+          </form>
+        `;
+        grid.appendChild(li);
+      });
+    }
+
+    setInterval(refreshFiles, 3000);
+    window.onload = refreshFiles;
+  </script>
+</body>
+</html>

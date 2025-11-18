@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Network Login</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Login</h1>
+    <p>Your Network IP: <%= ip %></p>
+
+    <form action="/login" method="POST">
+      <input name="password" type="password" placeholder="Enter password" required />
+      <button type="submit">Login</button>
+    </form>
+
+    <a href="/">Go back to create password</a>
+  </div>
+</body>
+</html>
